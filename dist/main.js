@@ -7,12 +7,14 @@ var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -2916,30 +2918,30 @@ var require_llhttp_simd_wasm = /* @__PURE__ */ __commonJSMin(((exports, module) 
 }));
 // node_modules/undici/lib/web/fetch/constants.js
 var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	const corsSafeListedMethods = [
+	const corsSafeListedMethods = /** @type {const} */ ([
 		"GET",
 		"HEAD",
 		"POST"
-	];
+	]);
 	const corsSafeListedMethodsSet = new Set(corsSafeListedMethods);
-	const nullBodyStatus = [
+	const nullBodyStatus = /** @type {const} */ ([
 		101,
 		204,
 		205,
 		304
-	];
-	const redirectStatus = [
+	]);
+	const redirectStatus = /** @type {const} */ ([
 		301,
 		302,
 		303,
 		307,
 		308
-	];
+	]);
 	const redirectStatusSet = new Set(redirectStatus);
 	/**
 	* @see https://fetch.spec.whatwg.org/#block-bad-port
 	*/
-	const badPorts = [
+	const badPorts = /** @type {const} */ ([
 		"1",
 		"7",
 		"9",
@@ -3022,12 +3024,12 @@ var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"6679",
 		"6697",
 		"10080"
-	];
+	]);
 	const badPortsSet = new Set(badPorts);
 	/**
 	* @see https://w3c.github.io/webappsec-referrer-policy/#referrer-policies
 	*/
-	const referrerPolicy = [
+	const referrerPolicy = /** @type {const} */ ([
 		"",
 		"no-referrer",
 		"no-referrer-when-downgrade",
@@ -3037,63 +3039,63 @@ var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"origin-when-cross-origin",
 		"strict-origin-when-cross-origin",
 		"unsafe-url"
-	];
+	]);
 	const referrerPolicySet = new Set(referrerPolicy);
-	const requestRedirect = [
+	const requestRedirect = /** @type {const} */ ([
 		"follow",
 		"manual",
 		"error"
-	];
-	const safeMethods = [
+	]);
+	const safeMethods = /** @type {const} */ ([
 		"GET",
 		"HEAD",
 		"OPTIONS",
 		"TRACE"
-	];
+	]);
 	const safeMethodsSet = new Set(safeMethods);
-	const requestMode = [
+	const requestMode = /** @type {const} */ ([
 		"navigate",
 		"same-origin",
 		"no-cors",
 		"cors"
-	];
-	const requestCredentials = [
+	]);
+	const requestCredentials = /** @type {const} */ ([
 		"omit",
 		"same-origin",
 		"include"
-	];
-	const requestCache = [
+	]);
+	const requestCache = /** @type {const} */ ([
 		"default",
 		"no-store",
 		"reload",
 		"no-cache",
 		"force-cache",
 		"only-if-cached"
-	];
+	]);
 	/**
 	* @see https://fetch.spec.whatwg.org/#request-body-header-name
 	*/
-	const requestBodyHeader = [
+	const requestBodyHeader = /** @type {const} */ ([
 		"content-encoding",
 		"content-language",
 		"content-location",
 		"content-type",
 		"content-length"
-	];
+	]);
 	/**
 	* @see https://fetch.spec.whatwg.org/#enumdef-requestduplex
 	*/
-	const requestDuplex = ["half"];
+	const requestDuplex = /** @type {const} */ (["half"]);
 	/**
 	* @see http://fetch.spec.whatwg.org/#forbidden-method
 	*/
-	const forbiddenMethods = [
+	const forbiddenMethods = /** @type {const} */ ([
 		"CONNECT",
 		"TRACE",
 		"TRACK"
-	];
+	]);
 	const forbiddenMethodsSet = new Set(forbiddenMethods);
-	const subresource = [
+	const subresource = /** @type {const} */ ([
 		"audio",
 		"audioworklet",
 		"font",
@@ -3106,7 +3108,7 @@ var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"video",
 		"xslt",
 		""
-	];
+	]);
 	module.exports = {
 		subresource,
 		forbiddenMethods,
@@ -3833,6 +3835,7 @@ var require_util$6 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			"sha512"
 		];
 		supportedHashes = crypto.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+		/* c8 ignore next 3 */
 	} catch {}
 	function responseURL(response) {
 		const urlList = response.urlList;
@@ -5464,8 +5467,20 @@ var require_client_h1 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		finish() {
 			assert(currentParser === null);
 			assert(this.ptr != null);
-			assert(!this.paused);
 			const { llhttp } = this;
+			if (this.paused) {
+				let data;
+				do {
+					llhttp.llhttp_resume(this.ptr);
+					this.paused = false;
+					data = this.socket.read() || EMPTY_BUF;
+					this.execute(data);
+				} while (this.paused && data.length > 0);
+				if (this.paused) {
+					llhttp.llhttp_resume(this.ptr);
+					this.paused = false;
+				}
+			}
 			let ret;
 			try {
 				currentParser = this;
@@ -6669,8 +6684,10 @@ var require_redirect_handler = /* @__PURE__ */ __commonJSMin(((exports, module) 
 			if (!this.location) return this.handler.onHeaders(statusCode, headers, resume, statusText);
 			const { origin, pathname, search } = util.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
 			const path = search ? `${pathname}${search}` : pathname;
-			this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
+			const crossOrigin = !this.opts.origin || new URL(this.opts.origin).origin !== origin;
+			this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, crossOrigin);
 			this.opts.path = path;
+			if (crossOrigin && this.opts.servername != null) this.opts.servername = null;
 			this.opts.origin = origin;
 			this.opts.maxRedirections = 0;
 			this.opts.query = null;
@@ -7616,7 +7633,7 @@ var require_proxy_agent = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			this[kInterceptors] = opts.interceptors?.ProxyAgent && Array.isArray(opts.interceptors.ProxyAgent) ? opts.interceptors.ProxyAgent : [];
 			this[kRequestTls] = opts.requestTls;
 			this[kProxyTls] = opts.proxyTls;
-			this[kProxyHeaders] = opts.headers || {};
+			this[kProxyHeaders] = { ...opts.headers };
 			this[kTunnelProxy] = proxyTunnel;
 			if (opts.auth && opts.token) throw new InvalidArgumentError("opts.auth cannot be used in combination with opts.token");
 			else if (opts.auth) this[kProxyHeaders]["proxy-authorization"] = `Basic ${opts.auth}`;
@@ -7755,16 +7772,33 @@ var require_env_http_proxy_agent = /* @__PURE__ */ __commonJSMin(((exports, modu
 				process.emitWarning("EnvHttpProxyAgent is experimental, expect them to change at any time.", { code: "UNDICI-EHPA" });
 			}
 			const { httpProxy, httpsProxy, noProxy, ...agentOpts } = opts;
-			this[kNoProxyAgent] = new Agent(agentOpts);
+			const { connect, tls, requestTls } = agentOpts;
+			const connectOpts = typeof connect === "function" ? void 0 : connect;
+			const tlsOpts = typeof tls === "object" ? tls : void 0;
+			this[kNoProxyAgent] = new Agent(requestTls && typeof connect !== "function" ? {
+				...agentOpts,
+				connect: {
+					...requestTls,
+					...connect
+				}
+			} : agentOpts);
+			const proxyOpts = connectOpts || tlsOpts ? {
+				...agentOpts,
+				requestTls: {
+					...tlsOpts,
+					...requestTls,
+					...connectOpts
+				}
+			} : agentOpts;
 			const HTTP_PROXY = httpProxy ?? process.env.http_proxy ?? process.env.HTTP_PROXY;
 			if (HTTP_PROXY) this[kHttpProxyAgent] = new ProxyAgent({
-				...agentOpts,
+				...proxyOpts,
 				uri: HTTP_PROXY
 			});
 			else this[kHttpProxyAgent] = this[kNoProxyAgent];
 			const HTTPS_PROXY = httpsProxy ?? process.env.https_proxy ?? process.env.HTTPS_PROXY;
 			if (HTTPS_PROXY) this[kHttpsProxyAgent] = new ProxyAgent({
-				...agentOpts,
+				...proxyOpts,
 				uri: HTTPS_PROXY
 			});
 			else this[kHttpsProxyAgent] = this[kHttpProxyAgent];
@@ -8635,6 +8669,7 @@ var require_api_stream = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			this.body = body;
 			this.onInfo = onInfo || null;
 			this.throwOnError = throwOnError || false;
+			this.responseStarted = false;
 			if (util.isStream(body)) body.on("error", (err) => {
 				this.onError(err);
 			});
@@ -8687,12 +8722,13 @@ var require_api_stream = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					this.res = null;
 					if (err || !res.readable) util.destroy(res, err);
 					this.callback = null;
-					this.runInAsyncScope(callback, null, err || null, {
+					if (callback) this.runInAsyncScope(callback, null, err || null, {
 						opaque,
 						trailers
 					});
 					if (err) abort();
 				});
+				this.responseStarted = true;
 			}
 			res.on("drain", resume);
 			this.res = res;
@@ -8716,7 +8752,7 @@ var require_api_stream = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			if (res) {
 				this.res = null;
 				util.destroy(res, err);
-			} else if (callback) {
+			} else if (callback && !this.responseStarted) {
 				this.callback = null;
 				queueMicrotask(() => {
 					this.runInAsyncScope(callback, null, err, { opaque });
@@ -9753,18 +9789,27 @@ var require_global = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const globalDispatcher = Symbol.for("undici.globalDispatcher.1");
 	const { InvalidArgumentError } = require_errors();
 	const Agent = require_agent();
+	let fallbackDispatcher;
 	if (getGlobalDispatcher() === void 0) setGlobalDispatcher(new Agent());
 	function setGlobalDispatcher(agent) {
 		if (!agent || typeof agent.dispatch !== "function") throw new InvalidArgumentError("Argument agent must implement Agent");
-		Object.defineProperty(globalThis, globalDispatcher, {
-			value: agent,
-			writable: true,
-			enumerable: false,
-			configurable: false
-		});
+		try {
+			Object.defineProperty(globalThis, globalDispatcher, {
+				value: agent,
+				writable: true,
+				enumerable: false,
+				configurable: false
+			});
+		} catch (err) {
+			if (err instanceof TypeError) {
+				fallbackDispatcher = agent;
+				return;
+			}
+			throw err;
+		}
 	}
 	function getGlobalDispatcher() {
-		return globalThis[globalDispatcher];
+		return globalThis[globalDispatcher] ?? fallbackDispatcher;
 	}
 	module.exports = {
 		setGlobalDispatcher,
@@ -11495,8 +11540,8 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		}
 		if (!request.headersList.contains("accept", true)) request.headersList.append("accept", "*/*", true);
 		if (!request.headersList.contains("accept-language", true)) request.headersList.append("accept-language", "*", true);
-		if (request.priority === null) {}
-		if (subresourceSet.has(request.destination)) {}
+		request.priority;
+		subresourceSet.has(request.destination);
 		mainFetch(fetchParams).catch((err) => {
 			fetchParams.controller.terminate(err);
 		});
@@ -11528,7 +11573,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		})();
 		if (recursive) return response;
 		if (response.status !== 0 && !response.internalResponse) {
-			if (request.responseTainting === "cors") {}
+			request.responseTainting;
 			if (request.responseTainting === "basic") response = filterResponse(response, "basic");
 			else if (request.responseTainting === "cors") response = filterResponse(response, "cors");
 			else if (request.responseTainting === "opaque") response = filterResponse(response, "opaque");
@@ -11674,7 +11719,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		let response = null;
 		let actualResponse = null;
 		const timingInfo = fetchParams.timingInfo;
-		if (request.serviceWorkers === "all") {}
+		request.serviceWorkers;
 		if (response === null) {
 			if (request.redirect === "follow") request.serviceWorkers = "none";
 			actualResponse = response = await httpNetworkOrCacheFetch(fetchParams);
@@ -11749,7 +11794,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		if (httpRequest.body == null && ["POST", "PUT"].includes(httpRequest.method)) contentLengthHeaderValue = "0";
 		if (contentLength != null) contentLengthHeaderValue = isomorphicEncode(`${contentLength}`);
 		if (contentLengthHeaderValue != null) httpRequest.headersList.append("content-length", contentLengthHeaderValue, true);
-		if (contentLength != null && httpRequest.keepalive) {}
+		contentLength != null && httpRequest.keepalive;
 		if (httpRequest.referrer instanceof URL) httpRequest.headersList.append("referer", isomorphicEncode(httpRequest.referrer.href), true);
 		appendRequestOriginHeader(httpRequest);
 		appendFetchMetadata(httpRequest);
@@ -11766,13 +11811,12 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			else httpRequest.headersList.append("accept-encoding", "gzip, deflate", true);
 		}
 		httpRequest.headersList.delete("host", true);
-		if (includeCredentials) {}
 		httpRequest.cache = "no-store";
-		if (httpRequest.cache !== "no-store" && httpRequest.cache !== "reload") {}
+		httpRequest.cache !== "no-store" && httpRequest.cache;
 		if (response == null) {
 			if (httpRequest.cache === "only-if-cached") return makeNetworkError("only if cached");
 			const forwardResponse = await httpNetworkFetch(httpFetchParams, includeCredentials, isNewConnectionFetch);
-			if (!safeMethodsSet.has(httpRequest.method) && forwardResponse.status >= 200 && forwardResponse.status <= 399) {}
+			!safeMethodsSet.has(httpRequest.method) && forwardResponse.status >= 200 && forwardResponse.status;
 			if (response == null) response = forwardResponse;
 		}
 		response.urlList = [...httpRequest.urlList];
@@ -11788,7 +11832,6 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			fetchParams.controller.connection.destroy();
 			response = await httpNetworkOrCacheFetch(fetchParams, isAuthenticationFetch, true);
 		}
-		if (isAuthenticationFetch) {}
 		return response;
 	}
 	async function httpNetworkFetch(fetchParams, includeCredentials = false, forceNewConnection = false) {
@@ -11807,7 +11850,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		let response = null;
 		const timingInfo = fetchParams.timingInfo;
 		request.cache = "no-store";
-		if (request.mode === "websocket") {}
+		request.mode;
 		let requestBody = null;
 		if (request.body == null && fetchParams.processRequestEndOfBody) queueMicrotask(() => fetchParams.processRequestEndOfBody());
 		else if (request.body != null) {
@@ -12366,12 +12409,6 @@ var require_util$4 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const { types } = require("node:util");
 	const { StringDecoder } = require("string_decoder");
 	const { btoa } = require("node:buffer");
-	/** @type {PropertyDescriptor} */
-	const staticPropertyDescriptors = {
-		enumerable: true,
-		writable: false,
-		configurable: false
-	};
 	/**
 	* @see https://w3c.github.io/FileAPI/#readOperation
 	* @param {import('./filereader').FileReader} fr
@@ -12527,7 +12564,11 @@ var require_util$4 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		}, new Uint8Array(size));
 	}
 	module.exports = {
-		staticPropertyDescriptors,
+		staticPropertyDescriptors: {
+			enumerable: true,
+			writable: false,
+			configurable: false
+		},
 		readOperation,
 		fireAProgressEvent
 	};
@@ -14142,7 +14183,7 @@ var require_symbols = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 var require_util$1 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const { kReadyState, kController, kResponse, kBinaryType, kWebSocketURL } = require_symbols();
 	const { states, opcodes } = require_constants$1();
-	const { ErrorEvent, createFastMessageEvent } = require_events();
+	const { ErrorEvent, CloseEvent, createFastMessageEvent } = require_events();
 	const { isUtf8 } = require("node:buffer");
 	const { collectASequenceOfCodePointsFast, removeHTTPWhitespace } = require_data_url();
 	/**
@@ -14242,9 +14283,15 @@ var require_util$1 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		const { [kController]: controller, [kResponse]: response } = ws;
 		controller.abort();
 		if (response?.socket && !response.socket.destroyed) response.socket.destroy();
+		const wasConnecting = isConnecting(ws);
+		if (wasConnecting) ws[kReadyState] = states.CLOSED;
 		if (reason) fireEvent("error", ws, (type, init) => new ErrorEvent(type, init), {
 			error: new Error(reason),
 			message: reason
+		});
+		if (wasConnecting) fireEvent("close", ws, (type, init) => new CloseEvent(type, init), {
+			wasClean: false,
+			code: 1006
 		});
 	}
 	/**
@@ -14331,6 +14378,7 @@ var require_frame = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	let bufIdx = BUFFER_SIZE;
 	try {
 		crypto = require("node:crypto");
+		/* c8 ignore next 3 */
 	} catch {
 		crypto = { randomFillSync: function randomFillSync(buffer, _offset, _size) {
 			for (let i = 0; i < buffer.length; ++i) buffer[i] = Math.random() * 255 | 0;
@@ -14396,7 +14444,7 @@ var require_frame = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 var require_connection = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const { uid, states, sentCloseFrameState, emptyBuffer, opcodes } = require_constants$1();
 	const { kReadyState, kSentClose, kByteParser, kReceivedClose, kResponse } = require_symbols();
-	const { fireEvent, failWebsocketConnection, isClosing, isClosed, isEstablished, parseExtensions } = require_util$1();
+	const { fireEvent, failWebsocketConnection, isConnecting, isClosing, isClosed, isEstablished, parseExtensions } = require_util$1();
 	const { channels } = require_diagnostics();
 	const { CloseEvent } = require_events();
 	const { makeRequest } = require_request();
@@ -14408,6 +14456,7 @@ var require_connection = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	let crypto;
 	try {
 		crypto = require("node:crypto");
+		/* c8 ignore next 3 */
 	} catch {}
 	/**
 	* @see https://websockets.spec.whatwg.org/#concept-websocket-establish
@@ -14442,7 +14491,7 @@ var require_connection = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			dispatcher: options.dispatcher,
 			processResponse(response) {
 				if (response.type === "error" || response.status !== 101) {
-					failWebsocketConnection(ws, "Received network error or non-101 status code.");
+					if (isConnecting(ws)) failWebsocketConnection(ws, "Received network error or non-101 status code.");
 					return;
 				}
 				if (protocols.length !== 0 && !response.headersList.get("Sec-WebSocket-Protocol")) {
@@ -16199,7 +16248,7 @@ var require_undici = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 // node_modules/@actions/http-client/lib/index.js
 var import_tunnel = /* @__PURE__ */ __toESM(require_tunnel(), 1);
 var import_undici = require_undici();
-var __awaiter$12 = function(thisArg, _arguments, P, generator) {
+var __awaiter$12 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16225,7 +16274,7 @@ var __awaiter$12 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 var HttpCodes;
 (function(HttpCodes) {
 	HttpCodes[HttpCodes["OK"] = 200] = "OK";
@@ -16724,7 +16773,7 @@ var HttpClient = class {
 };
 const lowercaseKeys$1 = (obj) => Object.keys(obj).reduce((c, k) => (c[k.toLowerCase()] = obj[k], c), {});
 // node_modules/@actions/core/lib/summary.js
-var __awaiter$9 = function(thisArg, _arguments, P, generator) {
+var __awaiter$9 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16750,7 +16799,7 @@ var __awaiter$9 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 const { access, appendFile, writeFile } = fs.promises;
 const SUMMARY_ENV_VAR = "GITHUB_STEP_SUMMARY";
 var Summary = class {
@@ -17006,7 +17055,7 @@ var Summary = class {
 };
 new Summary();
 // node_modules/@actions/io/lib/io-util.js
-var __awaiter$8 = function(thisArg, _arguments, P, generator) {
+var __awaiter$8 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -17032,7 +17081,7 @@ var __awaiter$8 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 const { chmod, copyFile: copyFile$1, lstat, mkdir, open, readdir, rename, rm, rmdir, stat, symlink, unlink } = fs.promises;
 const IS_WINDOWS$2 = process.platform === "win32";
 /**
@@ -17135,7 +17184,7 @@ function isUnixExecutable(stats) {
 	return (stats.mode & 1) > 0 || (stats.mode & 8) > 0 && process.getgid !== void 0 && stats.gid === process.getgid() || (stats.mode & 64) > 0 && process.getuid !== void 0 && stats.uid === process.getuid();
 }
 // node_modules/@actions/io/lib/io.js
-var __awaiter$7 = function(thisArg, _arguments, P, generator) {
+var __awaiter$7 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -17161,7 +17210,7 @@ var __awaiter$7 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 /**
 * Copies a file or folder.
 * Based off of shelljs - https://github.com/shelljs/shelljs/blob/9237f66c52e5daa40458f94f9565e18e8132f5a6/src/cp.js
@@ -17315,7 +17364,7 @@ function copyFile(srcFile, destFile, force) {
 	});
 }
 // node_modules/@actions/exec/lib/toolrunner.js
-var __awaiter$6 = function(thisArg, _arguments, P, generator) {
+var __awaiter$6 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -17341,7 +17390,7 @@ var __awaiter$6 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 const IS_WINDOWS$1 = process.platform === "win32";
 var ToolRunner = class extends events.EventEmitter {
 	constructor(toolPath, args, options) {
@@ -17672,7 +17721,7 @@ var ExecState = class ExecState extends events.EventEmitter {
 	}
 };
 // node_modules/@actions/exec/lib/exec.js
-var __awaiter$5 = function(thisArg, _arguments, P, generator) {
+var __awaiter$5 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -17698,7 +17747,7 @@ var __awaiter$5 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 /**
 * Exec a command.
 * Output will be streamed to the live console.
@@ -17760,7 +17809,7 @@ function getExecOutput(commandLine, args, options) {
 	});
 }
 // node_modules/@actions/core/lib/platform.js
-var __awaiter$4 = function(thisArg, _arguments, P, generator) {
+var __awaiter$4 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -17786,7 +17835,7 @@ var __awaiter$4 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 const getWindowsInfo = () => __awaiter$4(void 0, void 0, void 0, function* () {
 	const { stdout: version } = yield getExecOutput("powershell -command \"(Get-CimInstance -ClassName Win32_OperatingSystem).Version\"", void 0, { silent: true });
 	const { stdout: name } = yield getExecOutput("powershell -command \"(Get-CimInstance -ClassName Win32_OperatingSystem).Caption\"", void 0, { silent: true });
@@ -19569,8 +19618,8 @@ var require_subset = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	};
 	module.exports = subset;
 }));
-// node_modules/@actions/tool-cache/lib/manifest.js
-var import_semver = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
+// node_modules/semver/index.js
+var require_semver = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const internalRe = require_re();
 	const constants = require_constants();
 	const SemVer = require_semver$1();
@@ -19623,9 +19672,11 @@ var import_semver = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exp
 		compareIdentifiers: identifiers.compareIdentifiers,
 		rcompareIdentifiers: identifiers.rcompareIdentifiers
 	};
-})))(), 1);
+}));
+// node_modules/@actions/tool-cache/lib/manifest.js
+var import_semver$1 = /* @__PURE__ */ __toESM(require_semver(), 1), import_semver = /* @__PURE__ */ __toESM(require_semver());
 // node_modules/@actions/tool-cache/lib/retry-helper.js
-var __awaiter$1 = function(thisArg, _arguments, P, generator) {
+var __awaiter$1 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -19651,7 +19702,7 @@ var __awaiter$1 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 /**
 * Internal class for retries
 */
@@ -19691,7 +19742,7 @@ var RetryHelper = class {
 	}
 };
 // node_modules/@actions/tool-cache/lib/tool-cache.js
-var __awaiter = function(thisArg, _arguments, P, generator) {
+var __awaiter = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -19717,7 +19768,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 var HTTPError = class extends Error {
 	constructor(httpStatusCode) {
 		super(`Unexpected HTTP response: ${httpStatusCode}`);
@@ -19911,7 +19962,7 @@ function extractZipNix(file, dest) {
 */
 function cacheDir(sourceDir, tool, version, arch) {
 	return __awaiter(this, void 0, void 0, function* () {
-		version = import_semver.clean(version) || version;
+		version = import_semver$1.clean(version) || version;
 		arch = arch || os.arch();
 		debug(`Caching tool ${tool} ${version} ${arch}`);
 		debug(`source dir: ${sourceDir}`);
@@ -19936,7 +19987,7 @@ function find(toolName, versionSpec, arch) {
 	if (!isExplicitVersion(versionSpec)) versionSpec = evaluateVersions(findAllVersions(toolName, arch), versionSpec);
 	let toolPath = "";
 	if (versionSpec) {
-		versionSpec = import_semver.clean(versionSpec) || "";
+		versionSpec = import_semver$1.clean(versionSpec) || "";
 		const cachePath = path.join(_getCacheDirectory(), toolName, versionSpec, arch);
 		debug(`checking cache: ${cachePath}`);
 		if (fs.existsSync(cachePath) && fs.existsSync(`${cachePath}.complete`)) {
@@ -19974,7 +20025,7 @@ function _createExtractFolder(dest) {
 }
 function _createToolPath(tool, version, arch) {
 	return __awaiter(this, void 0, void 0, function* () {
-		const folderPath = path.join(_getCacheDirectory(), tool, import_semver.clean(version) || version, arch || "");
+		const folderPath = path.join(_getCacheDirectory(), tool, import_semver$1.clean(version) || version, arch || "");
 		debug(`destination ${folderPath}`);
 		const markerPath = `${folderPath}.complete`;
 		yield rmRF(folderPath);
@@ -19984,7 +20035,7 @@ function _createToolPath(tool, version, arch) {
 	});
 }
 function _completeToolPath(tool, version, arch) {
-	const markerPath = `${path.join(_getCacheDirectory(), tool, import_semver.clean(version) || version, arch || "")}.complete`;
+	const markerPath = `${path.join(_getCacheDirectory(), tool, import_semver$1.clean(version) || version, arch || "")}.complete`;
 	fs.writeFileSync(markerPath, "");
 	debug("finished caching tool");
 }
@@ -19994,9 +20045,9 @@ function _completeToolPath(tool, version, arch) {
 * @param versionSpec      version string to check
 */
 function isExplicitVersion(versionSpec) {
-	const c = import_semver.clean(versionSpec) || "";
+	const c = import_semver$1.clean(versionSpec) || "";
 	debug(`isExplicit: ${c}`);
-	const valid = import_semver.valid(c) != null;
+	const valid = import_semver$1.valid(c) != null;
 	debug(`explicit? ${valid}`);
 	return valid;
 }
@@ -20010,12 +20061,12 @@ function evaluateVersions(versions, versionSpec) {
 	let version = "";
 	debug(`evaluating ${versions.length} versions`);
 	versions = versions.sort((a, b) => {
-		if (import_semver.gt(a, b)) return 1;
+		if (import_semver$1.gt(a, b)) return 1;
 		return -1;
 	});
 	for (let i = versions.length - 1; i >= 0; i--) {
 		const potential = versions[i];
-		if (import_semver.satisfies(potential, versionSpec)) {
+		if (import_semver$1.satisfies(potential, versionSpec)) {
 			version = potential;
 			break;
 		}
@@ -20299,7 +20350,7 @@ function expand(template, context) {
 			}
 			expression.split(/,/g).forEach(function(variable) {
 				var tmp = /([^:\*]*)(?::(\d+)|(\*))?/.exec(variable);
-				values.push(getValues(context, operator, tmp[1], tmp[2] || tmp[3]));
+				values.push(...getValues(context, operator, tmp[1], tmp[2] || tmp[3]));
 			});
 			if (operator && operator !== "+") {
 				var separator = ",";
@@ -20564,7 +20615,33 @@ const isUnstringifiable = (val) => val === void 0 || typeof val === "function" |
 * @param {any} val The value to check.
 * @returns {boolean} True if the value is a RawJSON instance.
 */
-const isRawJSON = (val) => val !== null && typeof val === "object" && val.constructor && val.constructor.name === "RawJSON";
+const isRawJSON = (val) => typeof JSON.isRawJSON === "function" && JSON.isRawJSON(val);
+/**
+* Decodes custom-format BigInt strings and unescapes noise strings.
+*
+* @param {any} value Candidate value to decode.
+* @returns {any} Converted BigInt, unescaped noise string, or original value.
+*/
+const decodeMarkedString = (value) => {
+	if (typeof value !== "string") return value;
+	if (customFormat.test(value)) return BigInt(value.slice(0, -1));
+	if (noiseValue.test(value)) return value.slice(0, -1);
+	return value;
+};
+/**
+* Invokes a user reviver function if provided, preserving receiver and arguments.
+*
+* @param {Reviver | undefined} reviver Custom reviver callback.
+* @param {any} thisArg Receiver value (`this`) for the callback.
+* @param {string | number | undefined} key Current property key or array index.
+* @param {any} value Current value.
+* @param {{ source: string }} [context] Native JSON.parse reviver context when available.
+* @returns {any} Transformed value or original value when reviver is absent.
+*/
+const applyUserReviver = (reviver, thisArg, key, value, context) => {
+	if (typeof reviver !== "function") return value;
+	return reviver.call(thisArg, key, value, context);
+};
 /**
 * Iteratively converts a JS value to a JSON string.
 * Used as a fallback when the native JSON.stringify hits the Maximum Call Stack size.
@@ -20581,9 +20658,10 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 	else if (typeof spaceParam === "string") space = spaceParam.slice(0, 10);
 	const isFunctionReplacer = typeof replacer === "function";
 	const propertyList = Array.isArray(replacer) ? new Set(replacer.map(String)) : null;
+	const supportsRawJSON = "rawJSON" in JSON;
 	/**
-	* Prepares a value for stringification by resolving toJSON, handling BigInts,
-	* applying custom replacers, and unwrapping primitive objects.
+	* Prepares a value for stringification by resolving toJSON, applying custom replacers,
+	* handling BigInts/noise strings, and unwrapping primitive objects.
 	*
 	* @param {object|Array} parent The parent object or array holding the value.
 	* @param {string} key The key associated with the value.
@@ -20592,14 +20670,14 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 	*/
 	const prepareVal = (parent, key, val) => {
 		if (val !== null && typeof val === "object" && typeof val.toJSON === "function") val = val.toJSON(key);
-		if (typeof val === "string" && noiseValue.test(val)) return val + "n";
-		if (typeof val === "bigint") {
-			if ("rawJSON" in JSON) return JSON.rawJSON(val.toString());
-			return val.toString() + "n";
-		}
 		if (isFunctionReplacer) val = replacer.call(parent, key, val);
 		if (val !== null && typeof val === "object") {
 			if (val instanceof Number || val instanceof String || val instanceof Boolean) val = val.valueOf();
+		}
+		if (!supportsRawJSON && typeof val === "string" && noiseValue.test(val)) return val + "n";
+		if (typeof val === "bigint") {
+			if (supportsRawJSON) return JSON.rawJSON(val.toString());
+			return val.toString() + "n";
 		}
 		return val;
 	};
@@ -20608,17 +20686,30 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 	const isRootPrimitive = rootProcessed === null || typeof rootProcessed !== "object";
 	const isRootNativeRawJSON = isRawJSON(rootProcessed);
 	if (isRootPrimitive || isRootNativeRawJSON) return originalStringify(rootProcessed);
+	/**
+	* Creates an iterative traversal stack frame for an object or array.
+	*
+	* @param {object|Array} parent Parent container.
+	* @param {string} key Property key or array index in parent.
+	* @param {object|Array} val Current container value.
+	* @returns {object} Stack frame descriptor.
+	*/
+	const createStackNode = (parent, key, val) => {
+		const isArray = Array.isArray(val);
+		return {
+			parent,
+			key,
+			val,
+			isArray,
+			length: isArray ? val.length : 0,
+			keys: isArray ? null : Object.keys(val),
+			index: 0,
+			first: true
+		};
+	};
 	const chunks = [];
 	let level = 0;
-	const stack = [{
-		parent: { "": rootProcessed },
-		key: "",
-		val: rootProcessed,
-		isArray: Array.isArray(rootProcessed),
-		keys: Array.isArray(rootProcessed) ? null : Object.keys(rootProcessed),
-		index: 0,
-		first: true
-	}];
+	const stack = [createStackNode({ "": rootProcessed }, "", rootProcessed)];
 	const visited = new WeakSet([rootProcessed]);
 	while (stack.length > 0) {
 		const node = stack[stack.length - 1];
@@ -20628,7 +20719,7 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 		}
 		let isDone = false;
 		if (node.isArray) {
-			if (node.index < node.val.length) {
+			if (node.index < node.length) {
 				if (!node.first) chunks.push(",");
 				if (space) chunks.push("\n" + space.repeat(level));
 				const childRaw = node.val[node.index];
@@ -20643,15 +20734,7 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 					if (isComplexObject && !isNativeRaw) {
 						if (visited.has(childVal)) throw new TypeError("Converting circular structure to JSON");
 						visited.add(childVal);
-						stack.push({
-							parent: node.val,
-							key: String(node.index),
-							val: childVal,
-							isArray: Array.isArray(childVal),
-							keys: Array.isArray(childVal) ? null : Object.keys(childVal),
-							index: 0,
-							first: true
-						});
+						stack.push(createStackNode(node.val, String(node.index), childVal));
 						node.first = false;
 						node.index++;
 					} else {
@@ -20676,15 +20759,7 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 				if (isComplexObject && !isNativeRaw) {
 					if (visited.has(childVal)) throw new TypeError("Converting circular structure to JSON");
 					visited.add(childVal);
-					stack.push({
-						parent: node.val,
-						key: k,
-						val: childVal,
-						isArray: Array.isArray(childVal),
-						keys: Array.isArray(childVal) ? null : Object.keys(childVal),
-						index: 0,
-						first: true
-					});
+					stack.push(createStackNode(node.val, k, childVal));
 					node.first = false;
 					break;
 				} else {
@@ -20705,6 +20780,30 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 	return chunks.join("");
 };
 /**
+* Builds a native JSON.stringify replacer callback that filters object keys by allowlist,
+* invokes custom replacers on original values, marks noise strings, and maps BigInts.
+*
+* @param {Replacer | Array<string | number> | null | undefined} replacer User replacer function or property allowlist.
+* @param {(val: bigint) => any} mapBigInt Mapper converting BigInt values to JSON.rawJSON or suffixed strings.
+* @param {boolean} markNoise Whether to append an extra `"n"` to noise strings for fallback unescaping.
+* @returns {(this: any, key: string, val: any) => any} Replacer callback for native JSON.stringify.
+*/
+const createStringifyReplacer = (replacer, mapBigInt, markNoise) => {
+	const isFunctionReplacer = typeof replacer === "function";
+	const propertyList = Array.isArray(replacer) ? new Set(replacer.map(String)) : null;
+	let isTopLevel = true;
+	return function(key, val) {
+		const isPlainHolderObject = typeof this === "object" && this !== null && !Array.isArray(this);
+		const isFilteredKey = !isTopLevel && propertyList !== null && isPlainHolderObject && !propertyList.has(String(key));
+		isTopLevel = false;
+		if (isFilteredKey) return void 0;
+		if (isFunctionReplacer) val = replacer.call(this, key, val);
+		if (markNoise && typeof val === "string" && noiseValue.test(val)) return val + "n";
+		if (typeof val === "bigint") return mapBigInt(val);
+		return val;
+	};
+};
+/**
 * Converts a JavaScript value to a JSON string.
 *
 * Supports serialization of BigInt values using two strategies:
@@ -20723,20 +20822,11 @@ const stringifyIteratively = (rootValue, replacer, spaceParam) => {
 */
 const JSONStringify = (value, replacer, space) => {
 	try {
-		if ("rawJSON" in JSON) return originalStringify(value, (key, val) => {
-			if (typeof val === "bigint") return JSON.rawJSON(val.toString());
-			if (typeof replacer === "function") return replacer(key, val);
-			if (Array.isArray(replacer) && replacer.includes(key)) return val;
-			return val;
-		}, space);
-		if (!value) return originalStringify(value, replacer, space);
-		return originalStringify(value, (key, val) => {
-			if (typeof val === "string" && noiseValue.test(val)) return val.toString() + "n";
-			if (typeof val === "bigint") return val.toString() + "n";
-			if (typeof replacer === "function") return replacer(key, val);
-			if (Array.isArray(replacer) && replacer.includes(key)) return val;
-			return val;
-		}, space).replace(bigIntsStringify, "$1$2$3").replace(noiseStringify, "$1$2$3");
+		if ("rawJSON" in JSON) return originalStringify(value, createStringifyReplacer(replacer, (val) => JSON.rawJSON(val.toString()), false), space);
+		if (!value && typeof value !== "bigint") return originalStringify(value, replacer, space);
+		const convertedToCustomJSON = originalStringify(value, createStringifyReplacer(replacer, (val) => val.toString() + "n", true), space);
+		if (convertedToCustomJSON === void 0) return void 0;
+		return convertedToCustomJSON.replace(bigIntsStringify, "$1$2$3").replace(noiseStringify, "$1$2$3");
 	} catch (error) {
 		if (error instanceof RangeError) {
 			const convertedJSON = stringifyIteratively(value, replacer, space);
@@ -20778,11 +20868,9 @@ const isContextSourceSupported = () => {
 * @param {Reviver} [userReviver] User's custom reviver function.
 * @returns {any} The transformed value.
 */
-const convertMarkedBigIntsReviver = (key, value, context, userReviver) => {
-	if (typeof value === "string" && customFormat.test(value)) return BigInt(value.slice(0, -1));
-	if (typeof value === "string" && noiseValue.test(value)) return value.slice(0, -1);
-	if (!(typeof userReviver === "function")) return value;
-	return userReviver(key, value, context);
+const convertMarkedBigIntsReviver = function(key, value, context, userReviver) {
+	value = decodeMarkedString(value);
+	return applyUserReviver(userReviver, this, key, value, context);
 };
 /**
 * Fast JSON.parse implementation (~2x faster than classic fallback).
@@ -20796,18 +20884,35 @@ const convertMarkedBigIntsReviver = (key, value, context, userReviver) => {
 * @returns {any} Parsed JavaScript value.
 */
 const JSONParseV2 = (text, reviver) => {
-	return JSON.parse(text, (key, value, context) => {
+	return JSON.parse(text, function(key, value, context) {
 		const isBigNumber = typeof value === "number" && (value > Number.MAX_SAFE_INTEGER || value < Number.MIN_SAFE_INTEGER);
-		const isInt = context && intRegex.test(context.source);
-		if (isBigNumber && isInt) return BigInt(context.source);
-		if (!(typeof reviver === "function")) return value;
-		return reviver(key, value, context);
+		const isIntSource = context !== void 0 && typeof context.source === "string" && intRegex.test(context.source);
+		if (isBigNumber && isIntSource) value = BigInt(context.source);
+		return applyUserReviver(reviver, this, key, value, context);
 	});
 };
 const MAX_INT = Number.MAX_SAFE_INTEGER.toString();
 const MAX_DIGITS = MAX_INT.length;
 const stringsOrLargeNumbers = /"(?:[^"\\]|\\.)*"|-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/g;
 const noiseValueWithQuotes = /^"-?\d+n+"$/;
+const jsonWhitespace = /* @__PURE__ */ new Set([
+	" ",
+	"	",
+	"\r",
+	"\n"
+]);
+/**
+* Checks whether the next non-whitespace character starting at `startIndex` is `:`.
+*
+* @param {string} text Full JSON string.
+* @param {number} startIndex Offset immediately after the matched string token.
+* @returns {boolean} True if `:` follows optional JSON whitespace.
+*/
+const isFollowedByColon = (text, startIndex) => {
+	let index = startIndex;
+	while (jsonWhitespace.has(text[index])) index++;
+	return text[index] === ":";
+};
 /**
 * Iteratively traverses the parsed object bottom-up (post-order),
 * emulating the native JSON.parse reviver behavior.
@@ -20839,14 +20944,15 @@ const applyReviverIteratively = (parsed, userReviver) => {
 			}
 		} else {
 			const { parent, key } = node;
-			let value = parent[key];
-			if (typeof value === "string") {
-				if (customFormat.test(value)) value = BigInt(value.slice(0, -1));
-				else if (noiseValue.test(value)) value = value.slice(0, -1);
-			}
-			if (typeof userReviver === "function") value = userReviver.call(parent, key, value);
-			if (value === void 0) delete parent[key];
-			else parent[key] = value;
+			let value = decodeMarkedString(parent[key]);
+			value = applyUserReviver(userReviver, parent, key, value);
+			if (value === void 0) Reflect.deleteProperty(parent, key);
+			else Reflect.defineProperty(parent, key, {
+				value,
+				writable: true,
+				enumerable: true,
+				configurable: true
+			});
 			stack.pop();
 		}
 	}
@@ -20859,14 +20965,36 @@ const applyReviverIteratively = (parsed, userReviver) => {
 * @returns {string} The serialized string with marked BigInts.
 */
 const serializeBigInts = (text) => {
-	return text.replace(stringsOrLargeNumbers, (match, digits, fractional, exponential) => {
+	return text.replace(stringsOrLargeNumbers, (match, digits, fractional, exponential, offset) => {
 		const isString = match[0] === "\"";
-		if (isString && noiseValueWithQuotes.test(match)) return match.substring(0, match.length - 1) + "n\"";
+		if (isString && noiseValueWithQuotes.test(match)) {
+			const afterMatch = offset + match.length;
+			if (isFollowedByColon(text, afterMatch)) return match;
+			return match.slice(0, -1) + "n\"";
+		}
 		const hasFractionalOrExponential = fractional || exponential;
 		const isLessThanMaxSafeInt = digits && (digits.length < MAX_DIGITS || digits.length === MAX_DIGITS && digits <= MAX_INT);
 		if (isString || hasFractionalOrExponential || isLessThanMaxSafeInt) return match;
 		return "\"" + match + "n\"";
 	});
+};
+/**
+* Wraps a reviver callback to record whether an exception originated inside user code.
+*
+* @param {Reviver | undefined} reviver User reviver callback.
+* @param {() => void} onError Callback invoked if `reviver` throws.
+* @returns {Reviver | undefined} Guarded reviver function or original non-function value.
+*/
+const createGuardedReviver = (reviver, onError) => {
+	if (typeof reviver !== "function") return reviver;
+	return function(...args) {
+		try {
+			return Reflect.apply(reviver, this, args);
+		} catch (error) {
+			onError();
+			throw error;
+		}
+	};
 };
 /**
 * Converts a JSON string into a JavaScript value.
@@ -20886,13 +21014,19 @@ const serializeBigInts = (text) => {
 * @throws {SyntaxError} If text is not valid JSON.
 */
 const JSONParse = (text, reviver) => {
-	if (!text) return originalParse(text, reviver);
+	if (typeof text !== "string" || !text) return originalParse(text, reviver);
+	let reviverFailed = false;
+	const guardedReviver = createGuardedReviver(reviver, () => {
+		reviverFailed = true;
+	});
 	try {
-		if (isContextSourceSupported()) return JSONParseV2(text, reviver);
+		if (isContextSourceSupported()) return JSONParseV2(text, guardedReviver);
 		const serializedData = serializeBigInts(text);
-		return originalParse(serializedData, (key, value, context) => convertMarkedBigIntsReviver(key, value, context, reviver));
+		return originalParse(serializedData, function(key, value, context) {
+			return convertMarkedBigIntsReviver.call(this, key, value, context, guardedReviver);
+		});
 	} catch (error) {
-		if (error instanceof RangeError) {
+		if (error instanceof RangeError && !reviverFailed) {
 			const serializedData = serializeBigInts(text);
 			const parsed = originalParse(serializedData);
 			return applyReviverIteratively(parsed, reviver);
@@ -20929,7 +21063,7 @@ var RequestError = class extends Error {
 	}
 };
 // node_modules/@octokit/request/dist-bundle/index.js
-var defaults_default = { headers: { "user-agent": `octokit-request.js/10.0.16 ${getUserAgent()}` } };
+var defaults_default = { headers: { "user-agent": `octokit-request.js/10.0.19 ${getUserAgent()}` } };
 function isPlainObject(value) {
 	if (typeof value !== "object" || value === null) return false;
 	if (Object.prototype.toString.call(value) !== "[object Object]") return false;
@@ -20975,8 +21109,7 @@ async function fetchWrapper(requestOptions) {
 	}
 	const status = fetchResponse.status;
 	const url = fetchResponse.url;
-	const responseHeaders = {};
-	for (const [key, value] of fetchResponse.headers) responseHeaders[key] = value;
+	const responseHeaders = Object.fromEntries(fetchResponse.headers);
 	const octokitResponse = {
 		url,
 		status,
@@ -21032,7 +21165,7 @@ async function getResponseData(response) {
 	);
 }
 function isJSONResponse(mimetype) {
-	return mimetype.type === "application/json" || mimetype.type === "application/scim+json";
+	return mimetype.type === "application/json" || mimetype.type === "application/graphql-response+json" || mimetype.type === "application/scim+json";
 }
 function toErrorMessage(data) {
 	if (typeof data === "string") return data;
@@ -21040,9 +21173,9 @@ function toErrorMessage(data) {
 	if (typeof data === "object" && data !== null && "message" in data) {
 		const objectData = data;
 		const suffix = "documentation_url" in objectData ? ` - ${objectData.documentation_url}` : "";
-		return Array.isArray(objectData.errors) ? `${objectData.message}: ${objectData.errors.map((v) => JSON.stringify(v)).join(", ")}${suffix}` : `${objectData.message}${suffix}`;
+		return Array.isArray(objectData.errors) ? `${objectData.message}: ${objectData.errors.map((v) => JSONStringify(v)).join(", ")}${suffix}` : `${objectData.message}${suffix}`;
 	}
-	return `Unknown error: ${JSON.stringify(data)}`;
+	return `Unknown error: ${JSONStringify(data)}`;
 }
 function withDefaults$1(oldEndpoint, newDefaults) {
 	const endpoint2 = oldEndpoint.defaults(newDefaults);
@@ -21064,10 +21197,8 @@ function withDefaults$1(oldEndpoint, newDefaults) {
 	});
 }
 var request = withDefaults$1(endpoint, defaults_default);
-/* v8 ignore next -- @preserve */
-/* v8 ignore else -- @preserve */
 // node_modules/@octokit/graphql/dist-bundle/index.js
-var VERSION$14 = "0.0.0-development";
+var VERSION$13 = "0.0.0-development";
 function _buildMessageForResponseErrors(data) {
 	return `Request failed due to following response errors:
 ` + data.errors.map((e) => ` - ${e.message}`).join("\n");
@@ -21145,7 +21276,7 @@ function withDefaults(request2, newDefaults) {
 	});
 }
 withDefaults(request, {
-	headers: { "user-agent": `octokit-graphql.js/${VERSION$14} ${getUserAgent()}` },
+	headers: { "user-agent": `octokit-graphql.js/${VERSION$13} ${getUserAgent()}` },
 	method: "POST",
 	url: "/graphql"
 });
@@ -21155,7 +21286,6 @@ function withCustomRequest(customRequest) {
 		url: "/graphql"
 	});
 }
-/* v8 ignore if -- @preserve */
 // node_modules/@octokit/auth-token/dist-bundle/index.js
 var b64url = "(?:[a-zA-Z0-9_-]+)";
 var sep = "\\.";
@@ -21187,7 +21317,7 @@ var createTokenAuth = function createTokenAuth2(token) {
 	return Object.assign(auth$5.bind(null, token), { hook: hook$5.bind(null, token) });
 };
 // node_modules/@octokit/core/dist-src/version.js
-const VERSION$13 = "7.0.8";
+const VERSION$12 = "7.0.8";
 // node_modules/@octokit/core/dist-src/index.js
 const noop$1 = () => {};
 const consoleWarn = console.warn.bind(console);
@@ -21199,9 +21329,9 @@ function createLogger$1(logger = {}) {
 	if (typeof logger.error !== "function") logger.error = consoleError;
 	return logger;
 }
-const userAgentTrail = `octokit-core.js/${VERSION$13} ${getUserAgent()}`;
+const userAgentTrail = `octokit-core.js/${VERSION$12} ${getUserAgent()}`;
 var Octokit$1 = class {
-	static VERSION = VERSION$13;
+	static VERSION = VERSION$12;
 	static defaults(defaults) {
 		const OctokitWithDefaults = class extends this {
 			constructor(...args) {
@@ -21276,8 +21406,8 @@ var Octokit$1 = class {
 	auth;
 };
 // node_modules/@octokit/plugin-paginate-rest/dist-bundle/index.js
-var VERSION$12 = "0.0.0-development";
-function normalizePaginatedListResponse$1(response) {
+var VERSION$11 = "0.0.0-development";
+function normalizePaginatedListResponse(response) {
 	if (!response.data) return {
 		...response,
 		data: []
@@ -21299,7 +21429,7 @@ function normalizePaginatedListResponse$1(response) {
 	response.data.total_commits = totalCommits;
 	return response;
 }
-function iterator$1(octokit, route, parameters) {
+function iterator(octokit, route, parameters) {
 	const options = typeof route === "function" ? route.endpoint(parameters) : octokit.request.endpoint(route, parameters);
 	const requestMethod = typeof route === "function" ? route : octokit.request;
 	const method = options.method;
@@ -21308,7 +21438,7 @@ function iterator$1(octokit, route, parameters) {
 	return { [Symbol.asyncIterator]: () => ({ async next() {
 		if (!url) return { done: true };
 		try {
-			const normalizedResponse = normalizePaginatedListResponse$1(await requestMethod({
+			const normalizedResponse = normalizePaginatedListResponse(await requestMethod({
 				method,
 				url,
 				headers
@@ -21335,14 +21465,14 @@ function iterator$1(octokit, route, parameters) {
 		}
 	} }) };
 }
-function paginate$1(octokit, route, parameters, mapFn) {
+function paginate(octokit, route, parameters, mapFn) {
 	if (typeof parameters === "function") {
 		mapFn = parameters;
 		parameters = void 0;
 	}
-	return gather$1(octokit, [], iterator$1(octokit, route, parameters)[Symbol.asyncIterator](), mapFn);
+	return gather(octokit, [], iterator(octokit, route, parameters)[Symbol.asyncIterator](), mapFn);
 }
-function gather$1(octokit, results, iterator2, mapFn) {
+function gather(octokit, results, iterator2, mapFn) {
 	return iterator2.next().then((result) => {
 		if (result.done) return results;
 		let earlyExit = false;
@@ -21351,14 +21481,14 @@ function gather$1(octokit, results, iterator2, mapFn) {
 		}
 		results = results.concat(mapFn ? mapFn(result.value, done) : result.value.data);
 		if (earlyExit) return results;
-		return gather$1(octokit, results, iterator2, mapFn);
+		return gather(octokit, results, iterator2, mapFn);
 	});
 }
-Object.assign(paginate$1, { iterator: iterator$1 });
-function paginateRest$1(octokit) {
-	return { paginate: Object.assign(paginate$1.bind(null, octokit), { iterator: iterator$1.bind(null, octokit) }) };
+var composePaginateRest = Object.assign(paginate, { iterator });
+function paginateRest(octokit) {
+	return { paginate: Object.assign(paginate.bind(null, octokit), { iterator: iterator.bind(null, octokit) }) };
 }
-paginateRest$1.VERSION = VERSION$12;
+paginateRest.VERSION = VERSION$11;
 // node_modules/@octokit/plugin-paginate-graphql/dist-bundle/index.js
 var generateMessage = (path, cursorValue) => `The cursor at "${path.join(",")}" did not change its value "${cursorValue}" after a page transition. Please make sure your that your query is set up correctly.`;
 var MissingCursorChange = class extends Error {
@@ -21471,7 +21601,7 @@ function paginateGraphQL(octokit) {
 	return { graphql: Object.assign(octokit.graphql, { paginate: Object.assign(createPaginate(octokit), { iterator: createIterator(octokit) }) }) };
 }
 // node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/version.js
-const VERSION$11 = "17.0.0";
+const VERSION$10 = "18.0.0";
 // node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/generated/endpoints.js
 var endpoints_default = {
 	actions: {
@@ -21522,6 +21652,12 @@ var endpoints_default = {
 		generateRunnerJitconfigForOrg: ["POST /orgs/{org}/actions/runners/generate-jitconfig"],
 		generateRunnerJitconfigForRepo: ["POST /repos/{owner}/{repo}/actions/runners/generate-jitconfig"],
 		getActionsCacheList: ["GET /repos/{owner}/{repo}/actions/caches"],
+		getActionsCacheRetentionLimitForEnterprise: ["GET /enterprises/{enterprise}/actions/cache/retention-limit"],
+		getActionsCacheRetentionLimitForOrganization: ["GET /organizations/{org}/actions/cache/retention-limit"],
+		getActionsCacheRetentionLimitForRepository: ["GET /repos/{owner}/{repo}/actions/cache/retention-limit"],
+		getActionsCacheStorageLimitForEnterprise: ["GET /enterprises/{enterprise}/actions/cache/storage-limit"],
+		getActionsCacheStorageLimitForOrganization: ["GET /organizations/{org}/actions/cache/storage-limit"],
+		getActionsCacheStorageLimitForRepository: ["GET /repos/{owner}/{repo}/actions/cache/storage-limit"],
 		getActionsCacheUsage: ["GET /repos/{owner}/{repo}/actions/cache/usage"],
 		getActionsCacheUsageByRepoForOrg: ["GET /orgs/{org}/actions/cache/usage-by-repository"],
 		getActionsCacheUsageForOrg: ["GET /orgs/{org}/actions/cache/usage"],
@@ -21605,6 +21741,12 @@ var endpoints_default = {
 		removeSelectedRepoFromOrgVariable: ["DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"],
 		reviewCustomGatesForRun: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule"],
 		reviewPendingDeploymentsForRun: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"],
+		setActionsCacheRetentionLimitForEnterprise: ["PUT /enterprises/{enterprise}/actions/cache/retention-limit"],
+		setActionsCacheRetentionLimitForOrganization: ["PUT /organizations/{org}/actions/cache/retention-limit"],
+		setActionsCacheRetentionLimitForRepository: ["PUT /repos/{owner}/{repo}/actions/cache/retention-limit"],
+		setActionsCacheStorageLimitForEnterprise: ["PUT /enterprises/{enterprise}/actions/cache/storage-limit"],
+		setActionsCacheStorageLimitForOrganization: ["PUT /organizations/{org}/actions/cache/storage-limit"],
+		setActionsCacheStorageLimitForRepository: ["PUT /repos/{owner}/{repo}/actions/cache/storage-limit"],
 		setAllowedActionsOrganization: ["PUT /orgs/{org}/actions/permissions/selected-actions"],
 		setAllowedActionsRepository: ["PUT /repos/{owner}/{repo}/actions/permissions/selected-actions"],
 		setCustomLabelsForSelfHostedRunnerForOrg: ["PUT /orgs/{org}/actions/runners/{runner_id}/labels"],
@@ -21707,16 +21849,16 @@ var endpoints_default = {
 		updateWebhookConfigForApp: ["PATCH /app/hook/config"]
 	},
 	billing: {
-		getGithubActionsBillingOrg: ["GET /orgs/{org}/settings/billing/actions"],
-		getGithubActionsBillingUser: ["GET /users/{username}/settings/billing/actions"],
+		deleteBudgetOrg: ["DELETE /organizations/{org}/settings/billing/budgets/{budget_id}"],
+		getAllBudgetsOrg: ["GET /organizations/{org}/settings/billing/budgets"],
+		getBudgetOrg: ["GET /organizations/{org}/settings/billing/budgets/{budget_id}"],
 		getGithubBillingPremiumRequestUsageReportOrg: ["GET /organizations/{org}/settings/billing/premium_request/usage"],
 		getGithubBillingPremiumRequestUsageReportUser: ["GET /users/{username}/settings/billing/premium_request/usage"],
 		getGithubBillingUsageReportOrg: ["GET /organizations/{org}/settings/billing/usage"],
 		getGithubBillingUsageReportUser: ["GET /users/{username}/settings/billing/usage"],
-		getGithubPackagesBillingOrg: ["GET /orgs/{org}/settings/billing/packages"],
-		getGithubPackagesBillingUser: ["GET /users/{username}/settings/billing/packages"],
-		getSharedStorageBillingOrg: ["GET /orgs/{org}/settings/billing/shared-storage"],
-		getSharedStorageBillingUser: ["GET /users/{username}/settings/billing/shared-storage"]
+		getGithubBillingUsageSummaryReportOrg: ["GET /organizations/{org}/settings/billing/usage/summary"],
+		getGithubBillingUsageSummaryReportUser: ["GET /users/{username}/settings/billing/usage/summary"],
+		updateBudgetOrg: ["PATCH /organizations/{org}/settings/billing/budgets/{budget_id}"]
 	},
 	campaigns: {
 		createCampaign: ["POST /orgs/{org}/campaigns"],
@@ -22081,11 +22223,6 @@ var endpoints_default = {
 		updateOidcCustomSubTemplateForOrg: ["PUT /orgs/{org}/actions/oidc/customization/sub"]
 	},
 	orgs: {
-		addSecurityManagerTeam: [
-			"PUT /orgs/{org}/security-managers/teams/{team_slug}",
-			{},
-			{ deprecated: "octokit.rest.orgs.addSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#add-a-security-manager-team" }
-		],
 		assignTeamToOrgRole: ["PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"],
 		assignUserToOrgRole: ["PUT /orgs/{org}/organization-roles/users/{username}/{role_id}"],
 		blockUser: ["PUT /orgs/{org}/blocks/{username}"],
@@ -22094,6 +22231,7 @@ var endpoints_default = {
 		checkMembershipForUser: ["GET /orgs/{org}/members/{username}"],
 		checkPublicMembershipForUser: ["GET /orgs/{org}/public_members/{username}"],
 		convertMemberToOutsideCollaborator: ["PUT /orgs/{org}/outside_collaborators/{username}"],
+		createArtifactDeploymentRecord: ["POST /orgs/{org}/artifacts/metadata/deployment-record"],
 		createArtifactStorageRecord: ["POST /orgs/{org}/artifacts/metadata/storage-record"],
 		createInvitation: ["POST /orgs/{org}/invitations"],
 		createIssueType: ["POST /orgs/{org}/issue-types"],
@@ -22128,6 +22266,7 @@ var endpoints_default = {
 		getWebhookDelivery: ["GET /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}"],
 		list: ["GET /organizations"],
 		listAppInstallations: ["GET /orgs/{org}/installations"],
+		listArtifactDeploymentRecords: ["GET /orgs/{org}/artifacts/{subject_digest}/metadata/deployment-records"],
 		listArtifactStorageRecords: ["GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records"],
 		listAttestationRepositories: ["GET /orgs/{org}/attestations/repositories"],
 		listAttestations: ["GET /orgs/{org}/attestations/{subject_digest}"],
@@ -22151,11 +22290,6 @@ var endpoints_default = {
 		listPatGrants: ["GET /orgs/{org}/personal-access-tokens"],
 		listPendingInvitations: ["GET /orgs/{org}/invitations"],
 		listPublicMembers: ["GET /orgs/{org}/public_members"],
-		listSecurityManagerTeams: [
-			"GET /orgs/{org}/security-managers",
-			{},
-			{ deprecated: "octokit.rest.orgs.listSecurityManagerTeams() is deprecated, see https://docs.github.com/rest/orgs/security-managers#list-security-manager-teams" }
-		],
 		listWebhookDeliveries: ["GET /orgs/{org}/hooks/{hook_id}/deliveries"],
 		listWebhooks: ["GET /orgs/{org}/hooks"],
 		pingWebhook: ["POST /orgs/{org}/hooks/{hook_id}/pings"],
@@ -22164,17 +22298,13 @@ var endpoints_default = {
 		removeMembershipForUser: ["DELETE /orgs/{org}/memberships/{username}"],
 		removeOutsideCollaborator: ["DELETE /orgs/{org}/outside_collaborators/{username}"],
 		removePublicMembershipForAuthenticatedUser: ["DELETE /orgs/{org}/public_members/{username}"],
-		removeSecurityManagerTeam: [
-			"DELETE /orgs/{org}/security-managers/teams/{team_slug}",
-			{},
-			{ deprecated: "octokit.rest.orgs.removeSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#remove-a-security-manager-team" }
-		],
 		reviewPatGrantRequest: ["POST /orgs/{org}/personal-access-token-requests/{pat_request_id}"],
 		reviewPatGrantRequestsInBulk: ["POST /orgs/{org}/personal-access-token-requests"],
 		revokeAllOrgRolesTeam: ["DELETE /orgs/{org}/organization-roles/teams/{team_slug}"],
 		revokeAllOrgRolesUser: ["DELETE /orgs/{org}/organization-roles/users/{username}"],
 		revokeOrgRoleTeam: ["DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"],
 		revokeOrgRoleUser: ["DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}"],
+		setClusterDeploymentRecords: ["POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}"],
 		setImmutableReleasesSettings: ["PUT /orgs/{org}/settings/immutable-releases"],
 		setImmutableReleasesSettingsRepositories: ["PUT /orgs/{org}/settings/immutable-releases/repositories"],
 		setMembershipForUser: ["PUT /orgs/{org}/memberships/{username}"],
@@ -22236,8 +22366,12 @@ var endpoints_default = {
 		updateOrgPrivateRegistry: ["PATCH /orgs/{org}/private-registries/{secret_name}"]
 	},
 	projects: {
+		addFieldForOrg: ["POST /orgs/{org}/projectsV2/{project_number}/fields"],
+		addFieldForUser: ["POST /users/{username}/projectsV2/{project_number}/fields"],
 		addItemForOrg: ["POST /orgs/{org}/projectsV2/{project_number}/items"],
 		addItemForUser: ["POST /users/{username}/projectsV2/{project_number}/items"],
+		createDraftItemForAuthenticatedUser: ["POST /user/{user_id}/projectsV2/{project_number}/drafts"],
+		createDraftItemForOrg: ["POST /orgs/{org}/projectsV2/{project_number}/drafts"],
 		deleteItemForOrg: ["DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}"],
 		deleteItemForUser: ["DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}"],
 		getFieldForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/fields/{field_id}"],
@@ -22860,7 +22994,7 @@ function decorate(octokit, scope, methodName, defaults, decorations) {
 function restEndpointMethods(octokit) {
 	return { rest: endpointsToMethods(octokit) };
 }
-restEndpointMethods.VERSION = VERSION$11;
+restEndpointMethods.VERSION = VERSION$10;
 function legacyRestEndpointMethods(octokit) {
 	const api = endpointsToMethods(octokit);
 	return {
@@ -22868,7 +23002,7 @@ function legacyRestEndpointMethods(octokit) {
 		rest: api
 	};
 }
-legacyRestEndpointMethods.VERSION = VERSION$11;
+legacyRestEndpointMethods.VERSION = VERSION$10;
 // node_modules/@octokit/plugin-retry/dist-bundle/index.js
 var import_light = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 	var define;
@@ -24040,7 +24174,6 @@ var import_light = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((expo
 		return Bottleneck_1;
 	}));
 })))(), 1);
-var VERSION$10 = "0.0.0-development";
 function isRequestError(error) {
 	return error.request !== void 0;
 }
@@ -24099,9 +24232,9 @@ function retry(octokit, octokitOptions) {
 	}
 	return retryPlugin;
 }
-retry.VERSION = VERSION$10;
+retry.VERSION = "0.0.0-development";
 // node_modules/@octokit/plugin-throttling/dist-bundle/index.js
-var VERSION$9 = "0.0.0-development";
+var VERSION$8 = "0.0.0-development";
 var noop = () => Promise.resolve();
 function wrapRequest(state, request, options) {
 	return state.retryLimiter.schedule(doRequest, state, request, options);
@@ -24133,7 +24266,11 @@ async function doRequest(state, request, options) {
 function isAuthRequest(method, pathname) {
 	return method === "PATCH" && /^\/applications\/[^/]+\/token\/scoped$/.test(pathname) || method === "POST" && (/^\/applications\/[^/]+\/token$/.test(pathname) || /^\/app\/installations\/[^/]+\/access_tokens$/.test(pathname) || pathname === "/login/oauth/access_token");
 }
-var triggers_notification_paths_default = [
+function routeMatcher$1(paths) {
+	const regex2 = `^(?:${paths.map((path) => path.split("/").map((c) => c.startsWith("{") ? "(?:.+?)" : c).join("/")).map((r) => `(?:${r})`).join("|")})[^/]*$`;
+	return new RegExp(regex2, "i");
+}
+var regex = routeMatcher$1([
 	"/orgs/{org}/invitations",
 	"/orgs/{org}/invitations/{invitation_id}",
 	"/orgs/{org}/teams/{team_slug}/discussions",
@@ -24153,12 +24290,7 @@ var triggers_notification_paths_default = [
 	"/repos/{owner}/{repo}/releases",
 	"/teams/{team_id}/discussions",
 	"/teams/{team_id}/discussions/{discussion_number}/comments"
-];
-function routeMatcher$1(paths) {
-	const regex2 = `^(?:${paths.map((path) => path.split("/").map((c) => c.startsWith("{") ? "(?:.+?)" : c).join("/")).map((r) => `(?:${r})`).join("|")})[^/]*$`;
-	return new RegExp(regex2, "i");
-}
-var regex = routeMatcher$1(triggers_notification_paths_default);
+]);
 var triggersNotification = regex.test.bind(regex);
 var groups = {};
 var createGroups = function(Bottleneck, common) {
@@ -24267,7 +24399,7 @@ function throttling(octokit, octokitOptions) {
 	});
 	return {};
 }
-throttling.VERSION = VERSION$9;
+throttling.VERSION = VERSION$8;
 throttling.triggersNotification = triggersNotification;
 // node_modules/@octokit/oauth-authorization-url/dist-src/index.js
 function oauthAuthorizationUrl(options) {
@@ -24498,7 +24630,6 @@ async function deleteAuthorization(options) {
 		access_token: options.token
 	});
 }
-/* v8 ignore next: we always pass a custom request in tests -- @preserve */
 // node_modules/@octokit/auth-oauth-device/dist-bundle/index.js
 async function getOAuthAccessToken(state, options) {
 	const cachedAuthentication = getCachedAuthentication(state, options.auth);
@@ -24570,9 +24701,9 @@ async function hook$4(state, request, route, parameters) {
 	endpoint.headers.authorization = `token ${token}`;
 	return request(endpoint);
 }
-var VERSION$8 = "0.0.0-development";
+var VERSION$7 = "0.0.0-development";
 function createOAuthDeviceAuth(options) {
-	const requestWithDefaults = options.request || request.defaults({ headers: { "user-agent": `octokit-auth-oauth-device.js/${VERSION$8} ${getUserAgent()}` } });
+	const requestWithDefaults = options.request || request.defaults({ headers: { "user-agent": `octokit-auth-oauth-device.js/${VERSION$7} ${getUserAgent()}` } });
 	const { request: request$3 = requestWithDefaults, ...otherOptions } = options;
 	const state = options.clientType === "github-app" ? {
 		...otherOptions,
@@ -24588,9 +24719,8 @@ function createOAuthDeviceAuth(options) {
 	if (!options.onVerification) throw new Error("[@octokit/auth-oauth-device] \"onVerification\" option must be a function (https://github.com/octokit/auth-oauth-device.js#usage)");
 	return Object.assign(auth$4.bind(null, state), { hook: hook$4.bind(null, state) });
 }
-/* v8 ignore next 2 -- @preserve */
 // node_modules/@octokit/auth-oauth-user/dist-bundle/index.js
-var VERSION$7 = "0.0.0-development";
+var VERSION$6 = "0.0.0-development";
 async function getAuthentication(state) {
 	if ("code" in state.strategyOptions) {
 		const { authentication } = await exchangeWebFlowCode({
@@ -24721,7 +24851,7 @@ async function hook$3(state, request, route, parameters = {}) {
 	endpoint.headers.authorization = "token " + token;
 	return request(endpoint);
 }
-function createOAuthUserAuth({ clientId, clientSecret, clientType = "oauth-app", request: request$2 = request.defaults({ headers: { "user-agent": `octokit-auth-oauth-app.js/${VERSION$7} ${getUserAgent()}` } }), onTokenCreated, ...strategyOptions }) {
+function createOAuthUserAuth({ clientId, clientSecret, clientType = "oauth-app", request: request$2 = request.defaults({ headers: { "user-agent": `octokit-auth-oauth-app.js/${VERSION$6} ${getUserAgent()}` } }), onTokenCreated, ...strategyOptions }) {
 	const state = Object.assign({
 		clientType,
 		clientId,
@@ -24732,9 +24862,7 @@ function createOAuthUserAuth({ clientId, clientSecret, clientType = "oauth-app",
 	});
 	return Object.assign(auth$3.bind(null, state), { hook: hook$3.bind(null, state) });
 }
-createOAuthUserAuth.VERSION = VERSION$7;
-/* v8 ignore if -- @preserve */
-/* v8 ignore next -- @preserve */
+createOAuthUserAuth.VERSION = VERSION$6;
 // node_modules/@octokit/auth-oauth-app/dist-bundle/index.js
 async function auth$2(state, authOptions) {
 	if (authOptions.type === "oauth-app") return {
@@ -24779,15 +24907,14 @@ async function hook$2(state, request2, route, parameters) {
 		throw error;
 	}
 }
-var VERSION$6 = "0.0.0-development";
+var VERSION$5 = "0.0.0-development";
 function createOAuthAppAuth(options) {
 	const state = Object.assign({
-		request: request.defaults({ headers: { "user-agent": `octokit-auth-oauth-app.js/${VERSION$6} ${getUserAgent()}` } }),
+		request: request.defaults({ headers: { "user-agent": `octokit-auth-oauth-app.js/${VERSION$5} ${getUserAgent()}` } }),
 		clientType: "oauth-app"
 	}, options);
 	return Object.assign(auth$2.bind(null, state), { hook: hook$2.bind(null, state) });
 }
-/* v8 ignore next -- @preserve */
 // node_modules/universal-github-app-jwt/lib/utils.js
 /**
 * @param {string} privateKey
@@ -25210,7 +25337,11 @@ async function auth$1(state, authOptions) {
 		default: throw new Error(`Invalid auth type: ${authOptions.type}`);
 	}
 }
-var PATHS = [
+function routeMatcher(paths) {
+	const regex = `^(?:${paths.map((p) => p.split("/").map((c) => c.startsWith("{") ? "(?:.+?)" : c).join("/")).map((r) => `(?:${r})`).join("|")})$`;
+	return new RegExp(regex, "i");
+}
+var REGEX = routeMatcher([
 	"/app",
 	"/app/hook/config",
 	"/app/hook/deliveries",
@@ -25233,12 +25364,7 @@ var PATHS = [
 	"/repos/{owner}/{repo}/installation",
 	"/users/{username}/installation",
 	"/enterprises/{enterprise}/installation"
-];
-function routeMatcher(paths) {
-	const regex = `^(?:${paths.map((p) => p.split("/").map((c) => c.startsWith("{") ? "(?:.+?)" : c).join("/")).map((r) => `(?:${r})`).join("|")})$`;
-	return new RegExp(regex, "i");
-}
-var REGEX = routeMatcher(PATHS);
+]);
 function requiresAppAuth(url) {
 	return !!url && REGEX.test(url.split("?")[0]);
 }
@@ -25297,7 +25423,7 @@ async function sendRequestWithRetries(state, request, options, createdAt, retrie
 		return sendRequestWithRetries(state, request, options, createdAt, retries);
 	}
 }
-var VERSION$5 = "8.3.1";
+var VERSION$4 = "8.3.1";
 function createAppAuth(options) {
 	if (!options.appId) throw new Error("[@octokit/auth-app] appId option is required");
 	if (!options.privateKey && !options.createJwt) throw new Error("[@octokit/auth-app] privateKey option is required");
@@ -25305,7 +25431,7 @@ function createAppAuth(options) {
 	if ("installationId" in options && !options.installationId) throw new Error("[@octokit/auth-app] installationId is set to a falsy value");
 	const log = options.log || {};
 	if (typeof log.warn !== "function") log.warn = console.warn.bind(console);
-	const request$1 = options.request || request.defaults({ headers: { "user-agent": `octokit-auth-app.js/${VERSION$5} ${getUserAgent()}` } });
+	const request$1 = options.request || request.defaults({ headers: { "user-agent": `octokit-auth-app.js/${VERSION$4} ${getUserAgent()}` } });
 	const state = Object.assign({
 		request: request$1,
 		cache: getCache()
@@ -25320,10 +25446,6 @@ function createAppAuth(options) {
 	});
 	return Object.assign(auth$1.bind(null, state), { hook: hook$1.bind(null, state) });
 }
-/* v8 ignore next - permissions are optional per OpenAPI spec, but we think that is incorrect -- @preserve */
-/* v8 ignore next - repositorySelection are optional per OpenAPI spec, but we think that is incorrect -- @preserve */
-/* v8 ignore start - due to skipped tests, see https://github.com/octokit/auth-app.js/pull/580 -- @preserve */
-/* v8 ignore end -- @preserve */
 // node_modules/@octokit/auth-unauthenticated/dist-node/index.js
 async function auth(reason) {
 	return {
@@ -25369,7 +25491,7 @@ var createUnauthenticatedAuth = function createUnauthenticatedAuth2(options) {
 	return Object.assign(auth.bind(null, options.reason), { hook: hook.bind(null, options.reason) });
 };
 // node_modules/@octokit/oauth-app/dist-node/index.js
-var VERSION$4 = "8.0.4";
+var VERSION$3 = "8.0.4";
 function addEventHandler(state, eventName, eventHandler) {
 	if (Array.isArray(eventName)) {
 		for (const singleEventName of eventName) addEventHandler(state, singleEventName, eventHandler);
@@ -25378,7 +25500,7 @@ function addEventHandler(state, eventName, eventHandler) {
 	if (!state.eventHandlers[eventName]) state.eventHandlers[eventName] = [];
 	state.eventHandlers[eventName].push(eventHandler);
 }
-var OAuthAppOctokit = Octokit$1.defaults({ userAgent: `octokit-oauth-app.js/${VERSION$4} ${getUserAgent()}` });
+var OAuthAppOctokit = Octokit$1.defaults({ userAgent: `octokit-oauth-app.js/${VERSION$3} ${getUserAgent()}` });
 async function emitEvent(state, context) {
 	const { name, action } = context;
 	if (state.eventHandlers[`${name}.${action}`]) for (const eventHandler of state.eventHandlers[`${name}.${action}`]) await eventHandler(context);
@@ -25657,7 +25779,7 @@ async function deleteAuthorizationWithState(state, options) {
 	return response;
 }
 var OAuthApp$1 = class {
-	static VERSION = VERSION$4;
+	static VERSION = VERSION$3;
 	static defaults(defaults) {
 		const OAuthAppWithDefaults = class extends this {
 			constructor(...args) {
@@ -25719,14 +25841,14 @@ var OAuthApp$1 = class {
 	deleteAuthorization;
 };
 // node_modules/@octokit/webhooks-methods/dist-node/index.js
-var VERSION$3 = "6.0.0";
+var VERSION$2 = "6.0.0";
 async function sign(secret, payload) {
 	if (!secret || !payload) throw new TypeError("[@octokit/webhooks-methods] secret & payload required for sign()");
 	if (typeof payload !== "string") throw new TypeError("[@octokit/webhooks-methods] payload must be a string");
 	const algorithm = "sha256";
 	return `${algorithm}=${(0, node_crypto.createHmac)(algorithm, secret).update(payload).digest("hex")}`;
 }
-sign.VERSION = VERSION$3;
+sign.VERSION = VERSION$2;
 async function verify(secret, eventPayload, signature) {
 	if (!secret || !eventPayload || !signature) throw new TypeError("[@octokit/webhooks-methods] secret, eventPayload & signature required");
 	if (typeof eventPayload !== "string") throw new TypeError("[@octokit/webhooks-methods] eventPayload must be a string");
@@ -25735,7 +25857,7 @@ async function verify(secret, eventPayload, signature) {
 	if (signatureBuffer.length !== verificationBuffer.length) return false;
 	return (0, node_crypto.timingSafeEqual)(signatureBuffer, verificationBuffer);
 }
-verify.VERSION = VERSION$3;
+verify.VERSION = VERSION$2;
 async function verifyWithFallback(secret, payload, signature, additionalSecrets) {
 	if (await verify(secret, payload, signature)) return true;
 	if (additionalSecrets !== void 0) for (const s of additionalSecrets) {
@@ -25776,6 +25898,7 @@ var emitterEventNames = [
 	"code_scanning_alert.fixed",
 	"code_scanning_alert.reopened",
 	"code_scanning_alert.reopened_by_user",
+	"code_scanning_alert.updated_assignment",
 	"commit_comment",
 	"commit_comment.created",
 	"create",
@@ -25788,6 +25911,7 @@ var emitterEventNames = [
 	"custom_property_values.updated",
 	"delete",
 	"dependabot_alert",
+	"dependabot_alert.assignees_changed",
 	"dependabot_alert.auto_dismissed",
 	"dependabot_alert.auto_reopened",
 	"dependabot_alert.created",
@@ -25847,17 +25971,24 @@ var emitterEventNames = [
 	"issue_comment.created",
 	"issue_comment.deleted",
 	"issue_comment.edited",
+	"issue_comment.pinned",
+	"issue_comment.unpinned",
 	"issue_dependencies",
 	"issue_dependencies.blocked_by_added",
 	"issue_dependencies.blocked_by_removed",
 	"issue_dependencies.blocking_added",
 	"issue_dependencies.blocking_removed",
+	"issue_relates_to",
+	"issue_relates_to.relates_to_added",
+	"issue_relates_to.relates_to_removed",
 	"issues",
 	"issues.assigned",
 	"issues.closed",
 	"issues.deleted",
 	"issues.demilestoned",
 	"issues.edited",
+	"issues.field_added",
+	"issues.field_removed",
 	"issues.labeled",
 	"issues.locked",
 	"issues.milestoned",
@@ -25872,9 +26003,11 @@ var emitterEventNames = [
 	"issues.unpinned",
 	"issues.untyped",
 	"label",
+	"label.archived",
 	"label.created",
 	"label.deleted",
 	"label.edited",
+	"label.unarchived",
 	"marketplace_purchase",
 	"marketplace_purchase.cancelled",
 	"marketplace_purchase.changed",
@@ -25972,6 +26105,7 @@ var emitterEventNames = [
 	"pull_request.reopened",
 	"pull_request.review_request_removed",
 	"pull_request.review_requested",
+	"pull_request.stacked",
 	"pull_request.synchronize",
 	"pull_request.unassigned",
 	"pull_request.unlabeled",
@@ -26027,6 +26161,8 @@ var emitterEventNames = [
 	"secret_scanning_alert",
 	"secret_scanning_alert.assigned",
 	"secret_scanning_alert.created",
+	"secret_scanning_alert.metadata_created",
+	"secret_scanning_alert.metadata_removed",
 	"secret_scanning_alert.publicly_leaked",
 	"secret_scanning_alert.reopened",
 	"secret_scanning_alert.resolved",
@@ -26149,7 +26285,10 @@ function receiverHandle(state, event) {
 		if (state.transform) promise = promise.then(state.transform);
 		return promise.then((event2) => {
 			return handler(event2);
-		}).catch((error) => errors.push(Object.assign(error, { event })));
+		}).catch((error) => {
+			if (error === null || typeof error !== "object" && typeof error !== "function") error = new Error(String(error), { cause: error });
+			errors.push(Object.assign(error, { event }));
+		});
 	});
 	return Promise.all(promises).then(() => {
 		if (errors.length === 0) return;
@@ -26184,12 +26323,12 @@ function createEventHandler(options) {
 		receive: receiverHandle.bind(null, state)
 	};
 }
-async function verifyAndReceive(state, event) {
-	if (!await verifyWithFallback(state.secret, event.payload, event.signature, state.additionalSecrets).catch(() => false)) {
+async function verifyAndParse(secret, event, additionalSecrets) {
+	if (!await verifyWithFallback(secret, event.payload, event.signature, additionalSecrets).catch(() => false)) {
 		const error = /* @__PURE__ */ new Error("[@octokit/webhooks] signature does not match event payload and secret");
 		error.event = event;
 		error.status = 400;
-		return state.eventHandler.receive(error);
+		return error;
 	}
 	let payload;
 	try {
@@ -26199,11 +26338,14 @@ async function verifyAndReceive(state, event) {
 		error.status = 400;
 		throw new AggregateError([error], error.message);
 	}
-	return state.eventHandler.receive({
+	return {
 		id: event.id,
 		name: event.name,
 		payload
-	});
+	};
+}
+async function verifyAndReceive(state, event) {
+	return state.eventHandler.receive(await verifyAndParse(state.secret, event, state.additionalSecrets));
 }
 var textDecoder = new TextDecoder("utf-8", { fatal: false });
 textDecoder.decode.bind(textDecoder);
@@ -26216,6 +26358,7 @@ var Webhooks = class {
 	removeListener;
 	receive;
 	verifyAndReceive;
+	verifyAndParse;
 	constructor(options) {
 		if (!options || !options.secret) throw new Error("[@octokit/webhooks] options.secret required");
 		const state = {
@@ -26233,95 +26376,13 @@ var Webhooks = class {
 		this.removeListener = state.eventHandler.removeListener;
 		this.receive = state.eventHandler.receive;
 		this.verifyAndReceive = verifyAndReceive.bind(null, state);
+		this.verifyAndParse = async (event) => {
+			return verifyAndParse(state.secret, event, state.additionalSecrets);
+		};
 	}
 };
-// node_modules/@octokit/app/node_modules/@octokit/plugin-paginate-rest/dist-bundle/index.js
-var VERSION$2 = "0.0.0-development";
-function normalizePaginatedListResponse(response) {
-	if (!response.data) return {
-		...response,
-		data: []
-	};
-	if (!(("total_count" in response.data || "total_commits" in response.data) && !("url" in response.data))) return response;
-	const incompleteResults = response.data.incomplete_results;
-	const repositorySelection = response.data.repository_selection;
-	const totalCount = response.data.total_count;
-	const totalCommits = response.data.total_commits;
-	delete response.data.incomplete_results;
-	delete response.data.repository_selection;
-	delete response.data.total_count;
-	delete response.data.total_commits;
-	const namespaceKey = Object.keys(response.data)[0];
-	response.data = response.data[namespaceKey];
-	if (typeof incompleteResults !== "undefined") response.data.incomplete_results = incompleteResults;
-	if (typeof repositorySelection !== "undefined") response.data.repository_selection = repositorySelection;
-	response.data.total_count = totalCount;
-	response.data.total_commits = totalCommits;
-	return response;
-}
-function iterator(octokit, route, parameters) {
-	const options = typeof route === "function" ? route.endpoint(parameters) : octokit.request.endpoint(route, parameters);
-	const requestMethod = typeof route === "function" ? route : octokit.request;
-	const method = options.method;
-	const headers = options.headers;
-	let url = options.url;
-	return { [Symbol.asyncIterator]: () => ({ async next() {
-		if (!url) return { done: true };
-		try {
-			const normalizedResponse = normalizePaginatedListResponse(await requestMethod({
-				method,
-				url,
-				headers
-			}));
-			url = ((normalizedResponse.headers.link || "").match(/<([^<>]+)>;\s*rel="next"/) || [])[1];
-			if (!url && "total_commits" in normalizedResponse.data) {
-				const parsedUrl = new URL(normalizedResponse.url);
-				const params = parsedUrl.searchParams;
-				const page = parseInt(params.get("page") || "1", 10);
-				if (page * parseInt(params.get("per_page") || "250", 10) < normalizedResponse.data.total_commits) {
-					params.set("page", String(page + 1));
-					url = parsedUrl.toString();
-				}
-			}
-			return { value: normalizedResponse };
-		} catch (error) {
-			if (error.status !== 409) throw error;
-			url = "";
-			return { value: {
-				status: 200,
-				headers: {},
-				data: []
-			} };
-		}
-	} }) };
-}
-function paginate(octokit, route, parameters, mapFn) {
-	if (typeof parameters === "function") {
-		mapFn = parameters;
-		parameters = void 0;
-	}
-	return gather(octokit, [], iterator(octokit, route, parameters)[Symbol.asyncIterator](), mapFn);
-}
-function gather(octokit, results, iterator2, mapFn) {
-	return iterator2.next().then((result) => {
-		if (result.done) return results;
-		let earlyExit = false;
-		function done() {
-			earlyExit = true;
-		}
-		results = results.concat(mapFn ? mapFn(result.value, done) : result.value.data);
-		if (earlyExit) return results;
-		return gather(octokit, results, iterator2, mapFn);
-	});
-}
-var composePaginateRest = Object.assign(paginate, { iterator });
-function paginateRest(octokit) {
-	return { paginate: Object.assign(paginate.bind(null, octokit), { iterator: iterator.bind(null, octokit) }) };
-}
-paginateRest.VERSION = VERSION$2;
-/* v8 ignore next -- @preserve */
 // node_modules/@octokit/app/dist-node/index.js
-var VERSION$1 = "16.1.4";
+var VERSION$1 = "16.1.5";
 function webhooks(appOctokit, options) {
 	return new Webhooks({
 		secret: options.secret,
@@ -26505,7 +26566,7 @@ var App$1 = class {
 		this.getInstallationUrl = getInstallationUrlFactory(this);
 	}
 };
-var Octokit = Octokit$1.plugin(restEndpointMethods, paginateRest$1, paginateGraphQL, retry, throttling).defaults({
+var Octokit = Octokit$1.plugin(restEndpointMethods, paginateRest, paginateGraphQL, retry, throttling).defaults({
 	userAgent: `octokit.js/0.0.0-development`,
 	throttle: {
 		onRateLimit,
@@ -26528,7 +26589,6 @@ function onSecondaryRateLimit(retryAfter, options, octokit) {
 }
 App$1.defaults({ Octokit });
 OAuthApp$1.defaults({ Octokit });
-/* v8 ignore next no need to test internals of the throttle plugin -- @preserve */
 // src/lib.ts
 async function resolveVersion(gh, version) {
 	if (version === "*") {
